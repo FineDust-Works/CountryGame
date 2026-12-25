@@ -1,0 +1,60 @@
+name: 데이터 업데이트와 배포
+
+on:
+  schedule:
+    - cron: "17 0 1 * *" # 매월 1일 09:17 (한국 시간)
+  workflow_dispatch: # Actions 탭에서 직접 실행
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # 자료를 받지 못하면 여기서 멈추고, 기존 사이트는 그대로 유지됩니다.
+      - name: 데이터 업데이트
+        if: github.event_name != 'push'
+        run: |
+          set -o pipefail
+          python3 update_data.py index.html --all | tee update.log
+          { echo '```'; cat update.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '보류' update.log; then
+            echo "::warning::변화가 커서 보류된 값이 있습니다. 실행 요약을 확인하세요."
+          fi
+
+      - name: 변경 내용 커밋
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "데이터 업데이트 $(TZ=Asia/Seoul date +%F)"
+          git push
+
+      - name: 배포 파일 준비
+        run: mkdir _site && cp index.html _site/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
