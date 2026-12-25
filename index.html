@@ -41,7 +41,7 @@ button.text{border:0;background:none;padding:0 4px;min-height:44px;color:var(--d
 #plate{position:relative;overflow:hidden}
 #plate div{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:25%;border-left:1px solid var(--sea2)}
 #plate svg{width:100%;height:100%;padding:12%;border:solid var(--sea2);border-width:0 1px 1px 0;fill:var(--t);stroke:var(--ink);stroke-width:2}
-@media(max-width:900px){#menu{grid-template-columns:1fr;grid-template-rows:minmax(110px,1fr) auto}#plate{order:-1}#plate div{grid-auto-rows:max(100%,110px);grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}#side{padding:24px max(4vw,18px) 14px}#side>p{margin:8px 0 18px}}
+@media(max-width:900px){#menu{grid-template-columns:1fr;grid-template-rows:minmax(110px,1fr) auto}#plate{order:-1}#plate div{grid-auto-rows:0;grid-template:repeat(auto-fill,minmax(max(110px,25%),1fr))/repeat(auto-fill,minmax(max(110px,25%),1fr))}#side{padding:24px max(4vw,18px) 14px}#side>p{margin:8px 0 18px}}
 
 /* 게임: 화면 하나에 고정, 넘치면 단서판 안에서만 움직임 */
 #game{height:100vh;height:var(--h,100dvh);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
@@ -70,7 +70,7 @@ button.text{border:0;background:none;padding:0 4px;min-height:44px;color:var(--d
 #ctl{display:flex;gap:8px}#ctl button{min-height:50px;flex:none}
 #box{position:relative;flex:1}
 #q{width:100%;height:50px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);font-size:17px}#q::placeholder{color:var(--dim)}
-#list{position:absolute;z-index:5;left:0;right:0;bottom:56px;margin:0;padding:4px;list-style:none;background:var(--paper);border:1px solid var(--ink);border-radius:6px;box-shadow:0 6px 20px #14303d40}
+#list{position:absolute;z-index:5;left:0;right:0;bottom:56px;max-height:calc(var(--h,100dvh) - 136px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;background:var(--paper);border:1px solid var(--ink);border-radius:6px;box-shadow:0 6px 20px #14303d40}
 #list li{padding:9px 12px;border-radius:4px;cursor:pointer}#list li[aria-selected=true],#list li:hover{background:var(--sea)}
 #done{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 18px;align-items:center}
 #done .flag{width:92px}#done h2{font-size:28px}#done p{color:var(--dim)}#done p b{color:var(--ink)}#done button{min-height:50px}
@@ -79,7 +79,7 @@ button.text{border:0;background:none;padding:0 4px;min-height:44px;color:var(--d
  #steps{gap:4px}.st{padding:0;border:0;gap:2px}.st b,.st span{display:none}.st i{display:block;flex:1;height:8px;background:var(--t);opacity:.95;box-shadow:inset 0 0 0 1px #14303d40}.st i.on{background:var(--ink)}
  #board{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-template-rows:none;grid-auto-rows:max-content;grid-auto-flow:row;gap:4px;align-content:start;margin-top:6px;padding-top:0}
  .c{min-height:64px;padding:6px 10px}.c strong{font-size:18px}.c strong.s{font-size:14px}.c .flag{height:72px;margin-top:4px}.c .shape{flex:none;height:84px;margin:0}
- .c.off{display:none}.c.off.soon{display:flex;padding:4px;font-size:14px}.c.nx b{font-size:15px}
+ .c.off{min-height:48px;padding:4px;font-size:14px}.c.nx b{font-size:15px}
 }
 @media(max-width:640px){.dist,#help .note{display:none}#info{flex-direction:column;align-items:flex-start}#msg{font-size:14px}#bar{padding-block:6px 10px}
  #ctl{display:grid;grid-template-columns:repeat(4,1fr)}#box{grid-column:1/4}#next{grid-column:1/4}#ctl button{padding:0 6px}
@@ -255,7 +255,7 @@ const poolName=s=>s.pool==='a'?'전 세계 197곳':'널리 알려진 나라';
 function enter(s){setup(s);cmp='';$('q').value='';shut();say(S.wrong.length&&!S.over?'지금까지의 오답: '+S.wrong.map(i=>by[i]?.n).join(', '):'');save();
  if(!history.state?.g)try{history.pushState({g:1},'')}catch{}
  show('game')}
-function show(v){view=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();scrollTo(0,0);if(v==='game')$('board').scrollTop=S.over?0:1e5;focusQ()}
+function show(v){view=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();scrollTo(0,0);if(v==='game'){$('board').scrollTop=0;if(!S.over)reveal('.nx')}focusQ()}
 const focusQ=()=>{if(view==='game'&&!S.over&&matchMedia('(pointer:fine)').matches)$('q').focus()};
 addEventListener('popstate',e=>{if(!e.state?.g)return show('menu');if(!S){const s=saved();if(!s)return show('menu');setup(s)}show('game')});
 const goMenu=()=>history.state?.g?history.back():show('menu');
@@ -285,9 +285,11 @@ function render(){const g=view==='game';$('menu').hidden=g;$('game').hidden=!g||
   $('cont').onclick=()=>{if(S.r<4){Object.assign(S,{r:S.r+1,open:1,wrong:[],over:false});say('')}else{S.fin=true;best()}save();show('game')}}
  if(!S.over&&!S.wrong.length&&!$('msg').textContent)say('짐작이 안 되면 아는 나라를 하나 답해 보세요. 첫 오답은 감점 없이 정답과 비교해 줍니다.');
  $('cmp').hidden=!w;$('cmp').innerHTML=w?'<span>비교할 나라</span>'+S.wrong.map(i=>`<button type="button" data-id="${i}" aria-pressed="${i===w.id}">${esc(by[i].n)}</button>`).join(''):'';
- $('board').innerHTML=o.map((k,q)=>{const t='t'+((q/3|0)+1),soon=q<6?' soon':'';
-  return q<n?card(k,d,t+(fresh&&q===n-1?' new':''),w):S.over?card(k,d,t+' late'):q===n?`<button type="button" class="c off nx ${t}${soon}"><b>다음 단서 열기</b><span>맞히면 ${P[q]}점</span></button>`:`<div class="c off ${t}${soon}">${P[q]}점</div>`}).join('');
- if(fresh)$('board').scrollTop=1e5;fresh=false}
+ $('board').innerHTML=o.map((k,q)=>{const t='t'+((q/3|0)+1);
+  return q<n?card(k,d,t+(fresh&&q===n-1?' new':''),w):S.over?card(k,d,t+' late'):q===n?`<button type="button" class="c off nx ${t}"><b>다음 단서 열기</b><span>맞히면 ${P[q]}점</span></button>`:`<div class="c off ${t}">${P[q]}점</div>`}).join('');
+ if(fresh){reveal('.nx');reveal('.new')}fresh=false}
+/* 단서판 안에서 그 칸이 보일 만큼만 움직임 */
+function reveal(q){const b=$('board'),e=b.querySelector(q);if(!e)return;const r=e.getBoundingClientRect(),v=b.getBoundingClientRect();b.scrollTop+=r.top<v.top?r.top-v.top:Math.max(0,Math.min(r.bottom+6-v.bottom,r.top-v.top))}
 
 function why(){const {d,o}=Q[S.r],pool=poolOf(S);let set=pool,hit=0;
  const rows=o.slice(0,S.hist[S.r].o).map((k,i)=>{if(hit)return'';set=set.filter(x=>x===d||C[k].m(d,x));if(set.length===1)hit=i+1;return`<div class="b"><span>${C[k].l}</span><div style="width:${set.length/pool.length*100}%"></div><em>${set.length}곳</em></div>`}).join('');
@@ -311,7 +313,7 @@ function find(t){t=norm(t);if(!t)return[];const c=/^[ㄱ-ㅎ]+$/.test(t);
  return poolOf(S).map(d=>{const ks=c?[d.cho]:d.keys;return[d,Math.min(...ks.map(k=>k===t?0:k.startsWith(t)?1:k.includes(t)?2:9))]}).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]||a[0].n.localeCompare(b[0].n,'ko')).slice(0,7).map(x=>x[0])}
 const exact=t=>{t=norm(t);const a=poolOf(S).filter(d=>norm(d.n)===t);if(a.length)return a[0];const b=poolOf(S).filter(d=>d.keys.includes(t));return b.length===1?b[0]:null};
 function shut(){$('list').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant');sel=-1}
-function list(){opts=find($('q').value);if(!opts.length)return shut();sel=Math.min(Math.max(sel,0),opts.length-1);$('list').innerHTML=opts.map((d,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===sel}">${esc(d.n)}</li>`).join('');$('list').hidden=false;$('q').setAttribute('aria-expanded','true');$('q').setAttribute('aria-activedescendant','o'+sel)}
+function list(){opts=find($('q').value);if(!opts.length)return shut();sel=Math.min(Math.max(sel,0),opts.length-1);$('list').innerHTML=opts.map((d,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===sel}">${esc(d.n)}</li>`).join('');$('list').hidden=false;$('q').setAttribute('aria-expanded','true');$('q').setAttribute('aria-activedescendant','o'+sel);$('o'+sel).scrollIntoView({block:'nearest'})}
 const pick=i=>{$('q').value=opts[i].n;shut();say('Enter 키나 맞히기를 누르면 제출합니다.')};
 $('q').addEventListener('input',()=>{sel=0;list()});
 $('q').addEventListener('blur',()=>setTimeout(shut,120));
@@ -324,7 +326,9 @@ $('q').addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.code!=='Tab'||e.shiftK
  if(!e.isComposing)return put();
  $('q').blur();$('q').focus();setTimeout(put)});
 $('q').addEventListener('keydown',e=>{if(e.isComposing||$('list').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;list()}else if(e.key==='Escape')shut();else if(e.key==='Enter'&&norm($('q').value)!==norm(opts[sel].n)){e.preventDefault();pick(sel)}});
-$('list').addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(+li.dataset.i)}});
+/* 누르는 순간이 아니라 뗄 때 고름: 손가락으로 목록을 밀 수 있게 */
+$('list').addEventListener('mousedown',e=>e.preventDefault());
+$('list').addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)});
 $('ctl').addEventListener('submit',e=>{e.preventDefault();if(S.over)return;const t=$('q').value,g=exact(t);
  if(!t.trim())return say('나라 이름을 먼저 적어 주세요.');
  if(!g)return say(find(t).length?'목록에서 나라를 하나 골라 주세요.':'이번 게임의 나라 목록에 없는 이름입니다. 점수는 깎이지 않았습니다.',1);
