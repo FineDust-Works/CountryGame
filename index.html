@@ -135,7 +135,7 @@ const DOTS=new Set('KIR MHL MDV TUV TON SYC FSM VUT CPV STP VCT BHS PLW SLB FJI 
 const near=k=>(a,b)=>a[k]!=null&&b[k]!=null&&(a[k]===b[k]||a[k]>0&&b[k]>0&&Math.abs(Math.log(a[k]/b[k]))<.223);
 const within=(k,t)=>(a,b)=>a[k]!=null&&b[k]!=null&&Math.abs(a[k]-b[k])<=t;
 const same=k=>(a,b)=>String(a[k])===String(b[k]);
-/* 단서 정의: t 단계(배열이면 문제마다 그중 하나), l 이름, v 표시값, m "비슷한 나라" 판정, p 분포 축(log 여부) */
+/* 단서 정의: t 단계(배열이면 문제마다 그중 하나, 안 뽑히면 뒤 단계에서 다시 후보), l 이름, v 표시값, m "비슷한 나라" 판정, p 분포 축(log 여부) */
 const C={
 pop:{t:0,l:'인구',v:d=>'약 '+man(sig(d.pop,4))+'명',m:near('pop'),p:'log'},
 area:{t:0,l:'면적',v:d=>N(d.area,d.area<100?2:0)+' km²',m:near('area'),p:'log'},
@@ -143,20 +143,20 @@ age:{t:0,l:'중위 연령',v:d=>N(d.age,1)+'세',m:within('age',2),p:'lin'},
 life:{t:0,l:'기대수명',v:d=>N(d.life,1)+'세',m:within('life',1.5),p:'lin'},
 tfr:{t:0,l:'합계출산율',v:d=>N(d.tfr,2)+'명',m:within('tfr',.2),p:'lin'},
 gdp:{t:1,l:'GDP',v:d=>usd(d.gdp)+yr(d),m:near('gdp'),p:'log'},
-pc:{t:1,l:'1인당 GDP',v:d=>'약 '+N(sig(d.pc))+'달러'+yr(d),m:near('pc'),p:'log'},
+pc:{t:[0,1],l:'1인당 GDP',v:d=>'약 '+N(sig(d.pc))+'달러'+yr(d),m:near('pc'),p:'log'},
 urb:{t:1,l:'도시 인구 비율',v:d=>N(d.urb,1)+'%',m:within('urb',5),p:'lin'},
-coast:{t:1,l:'해안선 길이',v:d=>d.coast?N(d.coast)+' km':'0 km (내륙국)',m:near('coast'),p:'log'},
-elev:{t:1,l:'최고점 높이',v:d=>N(d.elev)+' m',m:near('elev'),p:'lin'},
-nbn:{t:1,l:'국경을 맞댄 나라 수',v:d=>d.nbn?d.nbn+'곳':'0곳 (육지 국경 없음)',m:same('nbn')},
-drive:{t:1,l:'자동차 통행 방향',v:d=>d.drive+' 통행',m:same('drive')},
+coast:{t:[1,2],l:'해안선 길이',v:d=>d.coast?N(d.coast)+' km':'0 km (내륙국)',m:near('coast'),p:'log'},
+elev:{t:[1,2],l:'최고점 높이',v:d=>N(d.elev)+' m',m:near('elev'),p:'lin'},
+nbn:{t:[0,1],l:'국경을 맞댄 나라 수',v:d=>d.nbn?d.nbn+'곳':'0곳 (육지 국경 없음)',m:same('nbn')},
+drive:{t:[0,1],l:'자동차 통행 방향',v:d=>d.drive+' 통행',m:same('drive')},
 reg:{t:2,l:'지역',v:d=>d.reg,m:same('reg')},
 exp:{t:2,l:'주요 수출품',v:d=>d.exp.join(', '),s:1,m:(a,b)=>a===b||a.exp.filter(x=>b.exp.includes(x)).length>1},
 rel:{t:2,l:'주요 종교',v:d=>d.rel,m:(a,b)=>a.rel.split(/[ (]/)[0]===b.rel.split(/[ (]/)[0]},
-dist:{t:2,l:'서울에서의 직선거리',v:d=>'약 '+N(d.dist)+' km',m:near('dist'),p:'lin'},
+dist:{t:[1,2],l:'서울에서의 직선거리',v:d=>'약 '+N(d.dist)+' km',m:near('dist'),p:'lin'},
 wh:{t:[2,3],l:'유네스코 세계유산 수',v:d=>d.wh+'곳',m:near('wh'),p:'log'},
 lat:{t:[2,3],l:'수도의 위도',v:d=>(d.lat<0?'남위 ':'북위 ')+N(Math.abs(d.lat),1)+'도',m:within('lat',4),p:'lin'},
 lang:{t:3,l:'주 언어',v:d=>d.lang.slice(0,4).join(', ')+(d.lang.length>4?` 외 ${d.lang.length-4}개`:''),m:same('lang')},
-cur:{t:3,l:'통화',v:d=>d.cur.join(', '),m:same('cur')},
+cur:{t:[2,3],l:'통화',v:d=>d.cur.join(', '),m:same('cur')},
 idd:{t:3,l:'국제전화 국가번호',v:d=>d.idd.replace(/^\+1(\d{3})$/,'+1 $1'),m:same('idd')},
 nb:{t:3,l:'이웃 나라',v:d=>d.nb.join(', '),s:1,m:(a,b)=>a===b},
 flag:{t:4,l:'국기',m:(a,b)=>a===b},shape:{t:4,l:'나라 모양',m:(a,b)=>a===b},cap:{t:4,l:'수도',v:d=>d.cap,m:(a,b)=>a===b}};
@@ -172,10 +172,14 @@ const key=s=>s.pool+'|'+s.seed;
 let S,Q,sel=-1,fresh=false,opts=[];
 const mk=(seed,pool,day)=>({seed,pool,day:!!day,r:0,open:1,wrong:[],over:false,hist:[],fin:false});
 function setup(s){S=s;const ids=mix(poolOf(s),rng(key(s))).slice(0,5);
- Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id),o=[];const at=Object.fromEntries(Object.keys(C).map(k=>[k,Array.isArray(C[k].t)?C[k].t[r()*C[k].t.length|0]:C[k].t])),left=t=>mix(Object.keys(C).filter(k=>at[k]===t&&has(k,d)&&!o.includes(k)),r);
-   /* 첫 단계는 숫자 둘에 수출품이나 종교 하나를 섞음 */
-   const ez=mix(['exp','rel'].filter(k=>has(k,d)),r).slice(0,1);o.push(...mix([...ez,...left(0).slice(0,3-ez.length)],r));
-   for(let t=1;t<5;t++){let ks=left(t);if(ks.length<3)ks=ks.concat(left(t+1));o.push(...ks.slice(0,3))}return{d,o}})}
+ Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id);let o;for(let i=0;i<50&&!o;i++)o=draw(d,r);return{d,o:o||draw(d,r,1)}})}
+/* 단서 15개 뽑기. 어느 단계든 3개를 못 채우면 null (loose 면 다음 단계에서 빌려 옴) */
+function draw(d,r,loose){const o=[],at=Object.fromEntries(Object.keys(C).map(k=>[k,[C[k].t].flat()[r()*[C[k].t].flat().length|0]])),
+  left=t=>mix(Object.keys(C).filter(k=>(at[k]===t||at[k]<t&&[C[k].t].flat().includes(t))&&has(k,d)&&!o.includes(k)),r);
+ /* 1단계는 수출품이나 종교 하나를 꼭 섞음 */
+ const ez=mix(['exp','rel'].filter(k=>has(k,d)),r).slice(0,1);o.push(...mix([...ez,...left(0).slice(0,3-ez.length)],r));
+ for(let t=1;t<5;t++){let ks=left(t);if(ks.length<3){if(!loose)return null;ks=ks.concat(left(t+1))}o.push(...ks.slice(0,3))}
+ return o}
 const worth=()=>Math.max(10,P[S.open-1]-50*Math.max(0,S.wrong.length-1)); /* 첫 오답은 감점 없음 */
 const total=()=>S.hist.reduce((a,h)=>a+h.s,0);
 const store={get(k){try{return JSON.parse(localStorage.getItem('n15-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('n15-'+k,JSON.stringify(v))}catch{}}};
