@@ -273,6 +273,14 @@ function list(){opts=find($('q').value);if(!opts.length)return shut();sel=Math.m
 const pick=i=>{$('q').value=opts[i].n;shut();say('Enter 키나 맞히기를 누르면 제출합니다.')};
 $('q').addEventListener('input',()=>{sel=0;list()});
 $('q').addEventListener('blur',()=>setTimeout(shut,120));
+/* Tab: 맨 위(또는 화살표로 고른) 결과를 입력. 한글 조합 중이면 조합을 끝낸 뒤 입력하고, 이어서 한 번 더 오는 Tab 은 무시 */
+let tabAt=0;
+$('q').addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.code!=='Tab'||e.shiftKey)return;
+ if(Date.now()-tabAt<80)return e.preventDefault();
+ const d=!$('list').hidden&&opts[sel];if(!d||!e.isComposing&&norm($('q').value)===norm(d.n))return;
+ e.preventDefault();tabAt=Date.now();const put=()=>{opts=[d];pick(0)};
+ if(!e.isComposing)return put();
+ $('q').blur();$('q').focus();setTimeout(put)});
 $('q').addEventListener('keydown',e=>{if(e.isComposing||$('list').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;list()}else if(e.key==='Escape')shut();else if(e.key==='Enter'&&norm($('q').value)!==norm(opts[sel].n)){e.preventDefault();pick(sel)}});
 $('list').addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(+li.dataset.i)}});
 $('ctl').addEventListener('submit',e=>{e.preventDefault();if(S.over)return;const t=$('q').value,g=exact(t);
