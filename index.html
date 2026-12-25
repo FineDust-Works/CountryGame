@@ -158,7 +158,7 @@ cur:{t:3,l:'통화',v:d=>d.cur.join(', '),m:same('cur')},
 idd:{t:3,l:'국제전화 국가번호',v:d=>d.idd.replace(/^\+1(\d{3})$/,'+1 $1'),m:same('idd')},
 nb:{t:3,l:'이웃 나라',v:d=>d.nb.join(', '),s:1,m:(a,b)=>a===b},
 flag:{t:4,l:'국기',m:(a,b)=>a===b},shape:{t:4,l:'나라 모양',m:(a,b)=>a===b},cap:{t:4,l:'수도',v:d=>d.cap,m:(a,b)=>a===b}};
-const T=[['인구와 땅','가장 짐작하기 어려움'],['경제와 지형','범위를 좁히는 숫자'],['지역과 산업','대륙이 보이기 시작'],['언어와 이웃','몇 나라로 압축'],['겉모습','거의 정답']];
+const T=[['첫인상','숫자 둘에 수출품이나 종교 하나'],['경제와 지형','범위를 좁히는 숫자'],['지역과 산업','대륙이 보이기 시작'],['언어와 이웃','몇 나라로 압축'],['겉모습','거의 정답']];
 const COST=[40,50,70,80,90],P=[1000];for(let i=1;i<15;i++)P.push(P[i-1]-COST[i/3|0]);
 const has=(k,d)=>k==='flag'||k==='shape'||k==='nbn'?true:k==='nb'?d.nb.length>0:k==='exp'?d.exp.length>0:d[k]!=null;
 
@@ -170,9 +170,10 @@ const key=s=>s.pool+'|'+s.seed;
 let S,Q,sel=-1,fresh=false,opts=[];
 const mk=(seed,pool,day)=>({seed,pool,day:!!day,r:0,open:1,wrong:[],over:false,hist:[],fin:false});
 function setup(s){S=s;const ids=mix(poolOf(s),rng(key(s))).slice(0,5);
- Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id),o=[];for(let t=0;t<5;t++){let ks=mix(Object.keys(C).filter(k=>C[k].t===t&&has(k,d)),r);
-   if(ks.length<3)ks=ks.concat(mix(Object.keys(C).filter(k=>C[k].t===t+1&&has(k,d)),r));
-   o.push(...ks.filter(k=>!o.includes(k)).slice(0,3))}return{d,o}})}
+ Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id),o=[];const left=t=>mix(Object.keys(C).filter(k=>C[k].t===t&&has(k,d)&&!o.includes(k)),r);
+   /* 첫 단계는 숫자 둘에 수출품이나 종교 하나를 섞음 */
+   const ez=mix(['exp','rel'].filter(k=>has(k,d)),r).slice(0,1);o.push(...mix([...ez,...left(0).slice(0,3-ez.length)],r));
+   for(let t=1;t<5;t++){let ks=left(t);if(ks.length<3)ks=ks.concat(left(t+1));o.push(...ks.slice(0,3))}return{d,o}})}
 const worth=()=>Math.max(10,P[S.open-1]-50*Math.max(0,S.wrong.length-1)); /* 첫 오답은 감점 없음 */
 const total=()=>S.hist.reduce((a,h)=>a+h.s,0);
 const store={get(k){try{return JSON.parse(localStorage.getItem('n15-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('n15-'+k,JSON.stringify(v))}catch{}}};
