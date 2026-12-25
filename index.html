@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>나라 열다섯 고개</title>
-<meta name="claude:search" content="나라 맞히기 지식 게임. 인구, 면적처럼 짐작하기 어려운 통계부터 국기, 나라 모양, 수도까지 단서 15개가 다섯 단계로 열리고, 적은 단서로 맞힐수록 점수가 높다. 지도책처럼 밝은 화면에서 단서 15칸을 하나씩 여는 방식. 오늘의 문제, 자유 게임, 시드 공유 지원. 국가 퀴즈, 스무고개, geography guessing game.">
-<meta name="description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높고, 매일 새로운 오늘의 문제가 나옵니다.">
+<meta name="claude:search" content="나라 맞히기 지식 게임. 인구, 면적처럼 짐작하기 어려운 통계부터 국기, 나라 모양, 수도까지 단서 15개가 다섯 단계로 열리고, 적은 단서로 맞힐수록 점수가 높다. 지도책처럼 밝은 화면에서 단서 15칸을 하나씩 여는 방식. 무작위 문제, 시드 공유 지원. 국가 퀴즈, 스무고개, geography guessing game.">
+<meta name="description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높습니다.">
 <link rel="canonical" href="https://countrygame.finedustworks.com/"><meta name="theme-color" content="#d5e7ee">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://countrygame.finedustworks.com/">
-<meta property="og:title" content="나라 열다섯 고개"><meta property="og:description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높고, 매일 새로운 오늘의 문제가 나옵니다.">
+<meta property="og:title" content="나라 열다섯 고개"><meta property="og:description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높습니다.">
 <meta property="og:image" content="https://countrygame.finedustworks.com/og.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="둥근 지구 안에 겹친 고개와 정상의 빨간 깃발로 된 나라 열다섯 고개 로고">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,12 +198,11 @@ const COST=[40,50,70,80,90],P=[1000];for(let i=1;i<15;i++)P.push(P[i-1]-COST[i/3
 const has=(k,d)=>k==='flag'||k==='shape'||k==='nbn'?true:k==='nb'?d.nb.length>0:k==='exp'?d.exp.length>0:d[k]!=null;
 
 const poolOf=s=>s.pool==='a'?D:D.filter(d=>d.f);
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* 같은 문제로 이어지는 링크 */
-const SITE='https://countrygame.finedustworks.com/',link=s=>s.day?SITE:SITE+'?'+new URLSearchParams({seed:s.seed,...(s.pool==='a'&&{pool:'a'})});
+const SITE='https://countrygame.finedustworks.com/',link=s=>SITE+'?'+new URLSearchParams({seed:s.seed,...(s.pool==='a'&&{pool:'a'})});
 const key=s=>s.pool+'|'+s.seed;
 let S,Q,sel=-1,fresh=false,opts=[];
-const mk=(seed,pool,day)=>({seed,pool,day:!!day,r:0,open:1,wrong:[],over:false,hist:[],fin:false});
+const mk=(seed,pool)=>({seed,pool,r:0,open:1,wrong:[],over:false,hist:[],fin:false});
 function setup(s){S=s;const ids=mix(poolOf(s),rng(key(s))).slice(0,5);
  Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id);let o;for(let i=0;i<50&&!o;i++)o=draw(d,r);return{d,o:o||draw(d,r,1)}})}
 /* 단서 15개 뽑기. 어느 단계든 3개를 못 채우면 null (loose 면 다음 단계에서 빌려 옴) */
@@ -245,10 +244,10 @@ function versus(k,d,g){let r,eq=false,val='';
 const card=(k,d,cls,g)=>`<div class="c ${cls}"><span class="l">${C[k].l}</span>${k==='flag'?flag(d):k==='shape'?`<svg class="shape" viewBox="0 0 300 300" role="img" aria-label="나라 모양">${shape(d)}</svg>`:`<strong class="${C[k].s?'s':''}">${esc(C[k].v(d))}</strong>${hint(k,d)}${dist(k,d,g)}`}${g?versus(k,d,g):''}</div>`;
 
 let cmp='',view='menu';
-/* 저장: 오늘의 문제(day)와 자유 게임(state)을 따로, 마지막으로 하던 쪽은 cur */
-const ok=s=>s&&typeof s.seed==='string'&&Array.isArray(s.hist)&&s.open>=1&&s.open<=15&&s.r>=0&&s.r<5&&(!s.over||s.hist[s.r]);
-const dayS=()=>{const s=store.get('day');return ok(s)&&s.seed===today()?s:null},freeS=()=>{const s=store.get('state');return ok(s)?s:null};
-const save=()=>{const k=S.day?'day':'state';store.set(k,S);store.set('cur',k)};
+/* 저장: 하던 게임은 state. 예전 '오늘의 문제' 기록(day)은 버림 */
+const ok=s=>s&&!s.day&&typeof s.seed==='string'&&Array.isArray(s.hist)&&s.open>=1&&s.open<=15&&s.r>=0&&s.r<5&&(!s.over||s.hist[s.r]);
+const saved=()=>{const s=store.get('state');return ok(s)?s:null};
+const save=()=>store.set('state',S);
 const free=(pool,seed)=>enter(mk(seed||Math.random().toString(36).slice(2,8),pool));
 const poolName=s=>s.pool==='a'?'전 세계 197곳':'널리 알려진 나라';
 
@@ -258,26 +257,24 @@ function enter(s){setup(s);cmp='';$('q').value='';shut();say(S.wrong.length&&!S.
  show('game')}
 function show(v){view=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();scrollTo(0,0);if(v==='game')$('board').scrollTop=S.over?0:1e5;focusQ()}
 const focusQ=()=>{if(view==='game'&&!S.over&&matchMedia('(pointer:fine)').matches)$('q').focus()};
-const last=()=>(store.get('cur')==='day'?dayS():freeS());
-addEventListener('popstate',e=>{if(!e.state?.g)return show('menu');if(!S){const s=last();if(!s)return show('menu');setup(s)}show('game')});
+addEventListener('popstate',e=>{if(!e.state?.g)return show('menu');if(!S){const s=saved();if(!s)return show('menu');setup(s)}show('game')});
 const goMenu=()=>history.state?.g?history.back():show('menu');
 
-function menu(){const d=dayS(),f=freeS(),[,m,dd]=today().split('-'),sum=s=>N(s.hist.reduce((a,h)=>a+h.s,0))+'점',best=p=>{const b=store.get('best-'+p);return b?` · 최고 ${N(b)}점`:''},
-  started=s=>s.r||s.open>1||s.wrong.length||s.over,
+function menu(){const f=saved(),sum=s=>N(s.hist.reduce((a,h)=>a+h.s,0))+'점',best=p=>{const b=store.get('best-'+p);return b?` · 최고 ${N(b)}점`:''},
+  going=f&&!f.fin&&(f.r||f.open>1||f.wrong.length||f.over),
   row=(k,t,sub,end,go)=>`<button data-k="${k}" class="${go?'go':''}"><span><b>${t}</b><small>${esc(sub)}</small></span><em>${end}</em></button>`;
- $('picks').innerHTML=row('day','오늘의 문제',`${+m}월 ${+dd}일 · `+(!d||!started(d)?'모두가 같은 5문제':d.fin?sum(d)+'으로 완료':`${d.r+1}번째 문제 · 합계 ${sum(d)}`),!d||!started(d)?'시작':d.fin?'결과 보기':'이어하기',1)
-  +(f&&!f.fin&&started(f)?row('resume','하던 자유 게임',`${poolName(f)} · ${f.r+1}번째 문제 · 합계 ${sum(f)}`,'이어하기'):'')
-  +row('f','널리 알려진 나라',`${D.filter(x=>x.f).length}곳 중 무작위 5문제${best('f')}`,'새 게임')+row('a','전 세계',`${D.length}곳 중 무작위 5문제${best('a')}`,'새 게임');
+ $('picks').innerHTML=(going?row('resume','하던 게임',`${poolName(f)} · ${f.r+1}번째 문제 · 합계 ${sum(f)}`,'이어하기',1):'')
+  +row('f','널리 알려진 나라',`${D.filter(x=>x.f).length}곳 중 무작위 5문제${best('f')}`,'새 게임',!going)+row('a','전 세계',`${D.length}곳 중 무작위 5문제${best('a')}`,'새 게임');
  /* 배경의 나라 모양. 풀고 있는 문제의 정답은 뺌 */
- if(!$('plate').innerHTML){const no=new Set([d||mk(today(),'f',1),f].filter(Boolean).flatMap(s=>mix(poolOf(s),rng(key(s))).slice(0,5)));
+ if(!$('plate').innerHTML){const no=new Set(f?mix(poolOf(f),rng(key(f))).slice(0,5):[]);
   $('plate').innerHTML='<div>'+mix(D.filter(x=>x.f&&!no.has(x)&&!DOTS.has(x.id)&&x.shape.length>400),Math.random).slice(0,16).map((x,i)=>`<svg class="t${(i+(i>>2)*2)%5+1}" viewBox="0 0 300 300">${shape(x)}</svg>`).join('')+'</div>'}}
 $('picks').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
- if(k==='day')enter(dayS()||mk(today(),'f',1));else if(k==='resume')enter(freeS());else free(k)};
+ if(k==='resume')enter(saved());else free(k)};
 
 function render(){const g=view==='game';$('menu').hidden=g;$('game').hidden=!g||S.fin;$('final').hidden=!g||!S.fin;
  if(!g)return menu();if(S.fin)return final();
  const {d,o}=Q[S.r],n=S.open,w=by[S.wrong.includes(cmp)?cmp:S.wrong[S.wrong.length-1]],h=S.over&&S.hist[S.r];
- $('mode').textContent=S.day?'오늘의 문제':poolName(S);
+ $('mode').textContent=poolName(S);
  $('prog').textContent=`5문제 중 ${S.r+1}번째 · 합계 ${N(total())}점`;
  $('ptl').textContent=h?'얻은 점수':'지금 맞히면';$('pts').textContent=N(h?h.s:worth())+'점';
  $('steps').innerHTML=T.map((t,i)=>`<div class="st t${i+1}"><b>${t}</b><span>단서마다 −${COST[i]}점</span>${[0,1,2].map(j=>`<i class="${i*3+j<n?'on':''}"></i>`).join('')}</div>`).join('');
@@ -298,9 +295,9 @@ function why(){const {d,o}=Q[S.r],pool=poolOf(S);let set=pool,hit=0;
 
 function best(){const t=total();const k='best-'+S.pool;if(t>(store.get(k)||0))store.set(k,t)}
 function final(){
- $('final').innerHTML=`<h2>${S.day?'오늘의 문제':poolName(S)+' · 시드 '+esc(S.seed)} 결과</h2><div class="big">${N(total())}점</div><p>5,000점 만점, 이 난이도의 최고 기록은 ${N(Math.max(total(),store.get('best-'+S.pool)||0))}점입니다.</p>`+S.hist.map((h,i)=>`<div class="f">${flag(Q[i].d)}<span>${esc(Q[i].d.n)}<small>${h.s?`단서 ${h.o}개`:'실패'}</small></span><div class="m" style="width:${h.s/10}%"></div><em>${N(h.s)}</em></div>`).join('')+`<div class="acts"><button class="go" id="again">${S.day?'자유 게임 하기':'새 게임'}</button><button id="copy">결과 복사</button>${S.day?'<button id="redo">다시 풀기</button>':''}<button id="tomenu">메뉴</button></div>`;
- $('again').onclick=()=>free(S.pool);$('tomenu').onclick=goMenu;if(S.day)$('redo').onclick=()=>enter(mk(S.seed,S.pool,1));
- $('copy').onclick=async e=>{const b=e.currentTarget,txt=`나라 열다섯 고개 ${S.day?S.seed:'시드 '+S.seed+(S.pool==='a'?' (전 세계)':'')}\n${N(total())} / 5,000점\n`+S.hist.map(h=>'■'.repeat(h.o)+'□'.repeat(15-h.o)+' '+h.s).join('\n')+'\n'+link(S);
+ $('final').innerHTML=`<h2>${poolName(S)} · 시드 ${esc(S.seed)} 결과</h2><div class="big">${N(total())}점</div><p>5,000점 만점, 이 난이도의 최고 기록은 ${N(Math.max(total(),store.get('best-'+S.pool)||0))}점입니다.</p>`+S.hist.map((h,i)=>`<div class="f">${flag(Q[i].d)}<span>${esc(Q[i].d.n)}<small>${h.s?`단서 ${h.o}개`:'실패'}</small></span><div class="m" style="width:${h.s/10}%"></div><em>${N(h.s)}</em></div>`).join('')+`<div class="acts"><button class="go" id="again">새 게임</button><button id="copy">결과 복사</button><button id="tomenu">메뉴</button></div>`;
+ $('again').onclick=()=>free(S.pool);$('tomenu').onclick=goMenu;
+ $('copy').onclick=async e=>{const b=e.currentTarget,txt=`나라 열다섯 고개 시드 ${S.seed}${S.pool==='a'?' (전 세계)':''}\n${N(total())} / 5,000점\n`+S.hist.map(h=>'■'.repeat(h.o)+'□'.repeat(15-h.o)+' '+h.s).join('\n')+'\n'+link(S);
   try{await navigator.clipboard.writeText(txt);b.textContent='복사했습니다'}catch{b.outerHTML=`<textarea readonly rows="7" style="width:100%;font:inherit;padding:10px">${esc(txt)}</textarea>`}}}
 
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
@@ -347,11 +344,11 @@ $('dlg').addEventListener('close',()=>{const v=$('dlg').returnValue,sd=$('seed')
 /* 화면 키보드가 올라오면 남은 높이에 게임을 맞춤 */
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const kb=vv.scale<1.01&&vv.height<innerHeight-80;document.documentElement.style.setProperty('--h',kb?vv.height+'px':'100dvh');if(kb&&view==='game')scrollTo(0,0)});
 
-function start(h){const old=store.get('state');if(ok(old)&&old.day){store.set('day',old);store.set('state',null);store.set('cur','day')}
+function start(h){try{['day','cur'].forEach(k=>localStorage.removeItem('n15-'+k))}catch{}
  const u=new URLSearchParams(location.search),sd=(u.get('seed')||'').trim().slice(0,24);
- if(sd){const pool=u.get('pool')==='a'?'a':'f',s=freeS();try{history.replaceState(null,'',location.pathname)}catch{}return enter(s&&s.seed===sd&&s.pool===pool?s:mk(sd,pool))}
+ if(sd){const pool=u.get('pool')==='a'?'a':'f',s=saved();try{history.replaceState(null,'',location.pathname)}catch{}return enter(s&&s.seed===sd&&s.pool===pool?s:mk(sd,pool))}
  if(ok(h?.S)&&h.view==='game'){enter(h.S);if(typeof h.q==='string')$('q').value=h.q;return}
- const s=history.state?.g&&last();if(s)enter(s);else{if(history.state?.g)try{history.replaceState(null,'')}catch{}show('menu')}}
+ const s=history.state?.g&&saved();if(s)enter(s);else{if(history.state?.g)try{history.replaceState(null,'')}catch{}show('menu')}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,view,q:$('q').value}));
 if(hot?.ready)hot.ready(start);else start(hot?.data??{});
 }</script></body></html>
