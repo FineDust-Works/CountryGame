@@ -74,13 +74,16 @@ h1{font-size:clamp(28px,4.4vw,46px)}
 .c.new{box-shadow:0 0 0 2px var(--hot);animation:in .35s ease-out}@keyframes in{from{transform:translateY(8px);opacity:.2}}
 .c.late{background:none;border:1px solid var(--line)}
 .c span{font-size:14px;color:var(--dim)}.c strong{font-size:20px;line-height:1.3;font-weight:600}.c strong.s{font-size:16px;font-weight:500}
+.c .hint{margin-top:2px}.c .vs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink)}.c .vs b{display:block;color:#ffab8c;font-weight:600}.c .vs.eq b{color:#9fe0b8}
+#cmp{padding-block:20px 0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;color:var(--dim);font-size:15px}#cmp button[aria-pressed=true]{border-color:var(--ink);background:var(--line)}
 .c .flag{width:min(100%,150px);margin-top:8px}.c svg.shape{height:150px;width:100%;margin-top:4px;fill:var(--ink);stroke:var(--ink)}
 .dist{position:relative;margin-top:auto;padding-top:10px}.dist svg{display:block;width:100%;height:14px;stroke:#6f9b98}
-.dist i{position:absolute;bottom:-3px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--hot)}
+.dist i.g{background:var(--ink)}.dist i{position:absolute;bottom:-3px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--hot)}
 @media(max-width:760px){.tier{grid-template-columns:1fr;gap:10px}.tier small{display:inline;margin-left:8px}}
 @media(max-width:560px){.row{grid-template-columns:1fr}.c{min-height:0}.c.off{padding:7px}.dist{margin-top:4px}}
 </style>
 <section id="final" class="wrap" hidden></section>
+<section id="cmp" class="wrap" hidden></section>
 <section id="clues" class="wrap"></section>
 <style>
 #why{padding-block:22px 12px}#why h2,#final h2{font-size:24px}#why p,#final p{color:var(--dim);margin:6px 0 14px;max-width:44em}
@@ -100,8 +103,9 @@ dialog label.r{display:flex;gap:10px;align-items:center;min-height:44px}dialog i
 <section id="why" class="wrap" hidden></section>
 </main>
 <footer><div class="wrap">
-<p><b>규칙</b> 한 게임은 5문제, 문제당 최고 1,000점입니다. 단서 하나를 더 볼 때마다 40~90점이 줄고, 뒤 단계일수록 많이 줄어듭니다. 틀리면 50점이 깎이고 다섯 번 틀리면 그 문제는 0점입니다. 열다섯 번째 단서까지 보고 맞혀도 최소 10점은 받습니다.</p>
-<p><b>막대 눈금</b> 숫자 단서 아래의 가는 선은 197곳의 값이고, 주황색 선이 정답 나라의 위치입니다.</p>
+<p><b>규칙</b> 한 게임은 5문제, 문제당 최고 1,000점입니다. 단서 하나를 더 볼 때마다 40~90점이 줄고, 뒤 단계일수록 많이 줄어듭니다. 첫 오답은 감점이 없고, 그다음부터는 틀릴 때마다 50점이 깎입니다. 다섯 번 틀리면 그 문제는 0점입니다. 열다섯 번째 단서까지 보고 맞혀도 최소 10점은 받습니다.</p>
+<p><b>막대 눈금</b> 숫자 단서 아래의 가는 선은 197곳의 값이고, 주황색 선이 정답 나라의 위치입니다. 흰색 선은 비교 중인 오답 나라입니다.</p>
+<p><b>오답 비교</b> 틀린 나라를 답하면 지금까지 열린 단서마다 그 나라와 정답을 비교해 줍니다. 짐작이 안 될 때는 잘 아는 나라부터 답해 보세요.</p>
 <p><b>자료</b> 인구·GDP는 세계은행(<span id="asof">대부분 2025년, 2026년 12월 25일 확인</span>), 기대수명·종교·수출품 등은 CIA 월드 팩트북, 나라 모양은 Natural Earth, 국기는 flag-icons, 나머지는 world-countries입니다. UN 회원국 193곳에 바티칸, 팔레스타인, 대만, 코소보를 더했습니다. 팔레스타인의 연령·출산율 등 일부 통계는 서안 지구 기준입니다. 일부 자료에는 잘못된 정보가 있을 수 있습니다. 국경 표시는 게임용이며 영유권에 대한 입장이 아닙니다.</p>
 </div></footer>
 
@@ -169,17 +173,36 @@ function setup(s){S=s;const ids=mix(poolOf(s),rng(key(s))).slice(0,5);
  Q=ids.map((d,n)=>{const r=rng(key(s)+n+d.id),o=[];for(let t=0;t<5;t++){let ks=mix(Object.keys(C).filter(k=>C[k].t===t&&has(k,d)),r);
    if(ks.length<3)ks=ks.concat(mix(Object.keys(C).filter(k=>C[k].t===t+1&&has(k,d)),r));
    o.push(...ks.filter(k=>!o.includes(k)).slice(0,3))}return{d,o}})}
-const worth=()=>Math.max(10,P[S.open-1]-50*S.wrong.length);
+const worth=()=>Math.max(10,P[S.open-1]-50*Math.max(0,S.wrong.length-1)); /* 첫 오답은 감점 없음 */
 const total=()=>S.hist.reduce((a,h)=>a+h.s,0);
 const store={get(k){try{return JSON.parse(localStorage.getItem('n15-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('n15-'+k,JSON.stringify(v))}catch{}}};
 
 /* 분포 눈금 */
 const strip={};
-function dist(k,d){const c=C[k];if(!c.p)return'';const f=c.p==='log'?v=>Math.log10(Math.max(v,k==='coast'?3:.1)):v=>v;
+function dist(k,d,g){const c=C[k];if(!c.p)return'';const f=c.p==='log'?v=>Math.log10(Math.max(v,k==='coast'?3:.1)):v=>v;
  if(!strip[k]){const vs=D.map(x=>x[k]).filter(v=>v!=null).map(f),lo=Math.min(...vs),hi=Math.max(...vs);strip[k]={x:v=>1+(f(v)-lo)/(hi-lo)*98,p:''};strip[k].p=vs.map(v=>`M${(1+(v-lo)/(hi-lo)*98).toFixed(2)} 0V14`).join('')}
- return`<div class="dist" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="${strip[k].p}" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6"/></svg><i style="left:${strip[k].x(d[k])}%"></i></div>`}
+ return`<div class="dist" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="${strip[k].p}" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6"/></svg>${g&&g[k]!=null?`<i class="g" style="left:${strip[k].x(g[k])}%"></i>`:''}<i style="left:${strip[k].x(d[k])}%"></i></div>`}
 const shape=(d,x='')=>`<path d="${d.shape}" fill-rule="evenodd" stroke-linejoin="round" stroke-width="${DOTS.has(d.id)?5:1.5}" ${x}/>`;
-const card=(k,d,cls)=>`<div class="c ${cls}"><span>${C[k].l}</span>${k==='flag'?flag(d):k==='shape'?`<svg class="shape" viewBox="0 0 300 300" role="img" aria-label="나라 모양">${shape(d)}</svg>`:`<strong class="${C[k].s?'s':''}">${esc(C[k].v(d))}</strong>${dist(k,d)}`}</div>`;
+/* 숫자 단서의 [클 때, 작을 때] 표현: 비교 문구용, 순위용 */
+const W={pop:['많음','적음','많은','적은'],area:['넓음','좁음','넓은','좁은'],age:['높음','낮음','높은','낮은'],life:['긺','짧음','긴','짧은'],tfr:['높음','낮음','높은','낮은'],gdp:['큼','작음','큰','작은'],pc:['많음','적음','많은','적은'],urb:['높음','낮음','높은','낮은'],coast:['긺','짧음','긴','짧은'],elev:['높음','낮음','높은','낮은'],nbn:['많음','적음'],dist:['멂','가까움','먼','가까운']};
+/* 숫자에 감 붙이기: 순위와 한국 기준 (정답이 한국이어도 '비슷함'으로만 보임) */
+function hint(k,d){const w=W[k],v=d[k],kr=by.KOR;if(!w?.[2]||!v)return'';
+ const vs=D.map(x=>x[k]).filter(x=>x!=null),hi=vs.filter(x=>x>v).length+1,lo=vs.filter(x=>x<v).length+1,a=[`${hi<=lo?w[2]:w[3]} 순 ${Math.min(hi,lo)}위 / ${vs.length}곳`];
+ if(k!=='dist'){const q=v/kr[k];a.push(C[k].m(d,kr)?'한국과 비슷함':C[k].p==='log'?'한국의 약 '+(q>=1?N(sig(q,2),1)+'배':q>.4?Math.round(q*10)*10+'%':'1/'+N(sig(1/q,2))):'한국은 '+C[k].v(kr))}
+ return`<span class="hint">${esc(a.join(' · '))}</span>`}
+/* 오답 g 와 정답 d 비교 */
+function versus(k,d,g){let r,eq=false,val='';
+ if(k==='flag'||k==='shape'||k==='cap')return'';
+ if(k==='nb'){eq=d.nb.includes(g.n);r=eq?'정답과 국경을 맞댐':'정답의 이웃이 아님'}
+ else if(g[k]==null||k==='exp'&&!g.exp.length)r='자료 없음';
+ else{val=C[k].v(g);
+  if(W[k]){const a=d[k],b=g[k],up=a>b;
+   if(a===b||C[k].m(d,g)){eq=true;r=a===b?'정답과 같음':'정답과 비슷함'}
+   else{const vs=D.map(x=>x[k]).filter(x=>x!=null),far=C[k].p==='log'?!a||!b||Math.abs(Math.log(a/b))>Math.log(3):Math.abs(a-b)>(Math.max(...vs)-Math.min(...vs))/4;r=`정답이 ${far?'훨씬 ':''}더 ${W[k][up?0:1]} ${up?'▲':'▼'}`}}
+  else if(k==='exp'||k==='lang'||k==='cur'){const c=d[k].filter(x=>g[k].includes(x));eq=c.length>0;r=eq?'정답과 겹침: '+c.join(', '):'정답과 겹치지 않음'}
+  else{eq=C[k].m(d,g);r=eq?(k==='rel'&&d.rel!==g.rel?'정답과 비슷함':'정답과 같음'):'정답과 다름'}}
+ return`<span class="vs${eq?' eq':''}">${esc(g.n)}${val?' '+esc(val):''}<b>${esc(r)}</b></span>`}
+const card=(k,d,cls,g)=>`<div class="c ${cls}"><span>${C[k].l}</span>${k==='flag'?flag(d):k==='shape'?`<svg class="shape" viewBox="0 0 300 300" role="img" aria-label="나라 모양">${shape(d)}</svg>`:`<strong class="${C[k].s?'s':''}">${esc(C[k].v(d))}</strong>${hint(k,d)}${dist(k,d,g)}`}${g?versus(k,d,g):''}</div>`;
 
 /* 산길 그림 */
 function scene(){const el=$('art'),w=el.clientWidth,h=el.clientHeight;if(!w)return;const r=rng('ridge'),{d,o}=Q[S.r],wide=w>700;
@@ -203,13 +226,16 @@ function scene(){const el=$('art'),w=el.clientWidth,h=el.clientHeight;if(!w)retu
  const wk=$('walker'),at=i=>`translate(${X(i)}px,${Y[i]-1}px)`;
  if(old!=null&&+old<n){wk.style.transform=at(+old);wk.getBoundingClientRect()}wk.style.transform=at(n)}
 
-function render(){const {d,o}=Q[S.r],n=S.open;
+let cmp='';
+function render(){const {d,o}=Q[S.r],n=S.open,g=by[S.wrong.includes(cmp)?cmp:S.wrong[S.wrong.length-1]];
  $('mode').textContent=(S.day?'오늘의 문제 '+S.seed:'시드 '+S.seed+(S.pool==='a'?', 전 세계':''))+` · ${S.r+1}/5번 문제 · 합계 ${N(total())}점`;
  $('play').hidden=S.over;$('done').hidden=!S.over;$('pts').textContent=N(worth());
  $('next').disabled=n>14;$('next').textContent=n>14?'단서를 모두 봤음':`다음 단서 (−${P[n-1]-P[n]})`;
  if(S.over){const h=S.hist[S.r];$('done').innerHTML=flag(d)+`<div><h2>${esc(d.n)}</h2><p>${h.s?`단서 ${h.o}개로 맞혀 <b>${N(h.s)}점</b>`:'맞히지 못해 0점'}${h.w?`, 오답 ${h.w}번`:''}</p></div>`+(S.fin?'':`<button class="go" id="cont">${S.r<4?'다음 문제':'결과 보기'}</button>`);
   const c=$('cont');if(c)c.onclick=()=>{if(S.r<4){Object.assign(S,{r:S.r+1,open:1,wrong:[],over:false});say('')}else{S.fin=true;best()}save();render();scrollTo(0,0);if(!S.over&&matchMedia('(pointer:fine)').matches)$('q').focus()}}
- $('clues').innerHTML=T.map((t,i)=>`<div class="tier"><h2>${t[0]}<small>${t[1]}</small></h2><div class="row">${[0,1,2].map(j=>{const q=i*3+j,k=o[q];return q<n?card(k,d,fresh&&q===n-1?'new':''):S.over?card(k,d,'late'):`<div class="c off">${P[q]}점 고개</div>`}).join('')}</div></div>`).join('');
+ if(!S.over&&!S.wrong.length&&!$('msg').textContent)say('짐작이 안 되면 아는 나라를 하나 답해 보세요. 첫 오답은 감점 없이 정답과 비교해 줍니다.');
+ $('cmp').hidden=!g;$('cmp').innerHTML=g?'<span>정답과 비교할 나라</span>'+S.wrong.map(i=>`<button type="button" data-id="${i}" aria-pressed="${i===g.id}">${esc(by[i].n)}</button>`).join(''):'';
+ $('clues').innerHTML=T.map((t,i)=>`<div class="tier"><h2>${t[0]}<small>${t[1]}</small></h2><div class="row">${[0,1,2].map(j=>{const q=i*3+j,k=o[q];return q<n?card(k,d,fresh&&q===n-1?'new':'',g):S.over?card(k,d,'late'):`<div class="c off">${P[q]}점 고개</div>`}).join('')}</div></div>`).join('');
  fresh=false;why();final();scene()}
 
 function why(){const el=$('why');el.hidden=!S.over;if(!S.over)return;const {d,o}=Q[S.r],pool=poolOf(S);let set=pool,hit=0;
@@ -246,7 +272,8 @@ $('ctl').addEventListener('submit',e=>{e.preventDefault();if(S.over)return;const
  if(S.wrong.includes(g.id))return say(`${g.n}: 이미 답했던 나라입니다.`,1);
  if(g===Q[S.r].d)return end(worth());
  S.wrong.push(g.id);$('q').value='';shut();if(S.wrong.length>4)return end(0);
- save();$('pts').textContent=N(worth());say(`오답: ${S.wrong.map(i=>by[i].n).join(', ')}. ${5-S.wrong.length}번 더 답할 수 있습니다.`,1)});
+ cmp=g.id;save();render();say(`${g.n}: 오답입니다. ${S.wrong.length===1?'첫 오답이라 감점은 없습니다. ':''}아래에서 정답과 비교해 보세요. ${5-S.wrong.length}번 더 답할 수 있습니다.`,1)});
+$('cmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmp=b.dataset.id;render();$('cmp').querySelector('[aria-pressed=true]').focus()};
 $('next').onclick=()=>{if(S.over||S.open>14)return;S.open++;fresh=true;save();render()};
 let arm=0;$('quit').onclick=()=>{if(Date.now()-arm<4000){arm=0;$('quit').textContent='포기';return end(0)}arm=Date.now();$('quit').textContent='정말 포기';setTimeout(()=>{$('quit').textContent='포기'},4000)};
 
