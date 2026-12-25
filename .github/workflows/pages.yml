@@ -50,7 +50,7 @@ jobs:
           git push
 
       - name: 배포 파일 준비
-        run: mkdir _site && cp index.html _site/
+        run: mkdir _site && cp index.html _site/ && cp -r static/. _site/
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

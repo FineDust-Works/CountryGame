@@ -2,6 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나라 열다섯 고개</title>
 <meta name="claude:search" content="나라 맞히기 지식 게임. 인구, 면적처럼 짐작하기 어려운 통계부터 국기, 나라 모양, 수도까지 단서 15개가 다섯 단계로 열리고, 적은 단서로 맞힐수록 점수가 높다. 밤 산길 위를 나그네가 한 고개씩 넘는 어두운 청록색 화면. 오늘의 문제, 자유 게임, 시드 공유 지원. 국가 퀴즈, 스무고개, geography guessing game.">
+<meta name="description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높고, 매일 새로운 오늘의 문제가 나옵니다.">
+<link rel="canonical" href="https://countrygame.finedustworks.com/"><meta name="theme-color" content="#10292f">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://countrygame.finedustworks.com/">
+<meta property="og:title" content="나라 열다섯 고개"><meta property="og:description" content="인구와 면적부터 국기, 나라 모양, 수도까지 단서 15개로 나라를 맞히는 게임. 적은 단서로 맞힐수록 점수가 높고, 매일 새로운 오늘의 문제가 나옵니다.">
+<meta property="og:image" content="https://countrygame.finedustworks.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="보름달이 뜬 밤 산길을 등불을 든 나그네가 걷는 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0e2226;--panel:#16343a;--line:#2b545a;--ink:#f4ecd8;--dim:#a9c0ba;--hot:#ff8257;--deep:#091619}
@@ -28,7 +36,7 @@ h1{font-size:clamp(28px,4.4vw,46px)}
 #walker{transition:transform .5s ease-in-out}
 #bar{background:var(--deep);padding-block:16px 18px}
 #play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 32px;align-items:center}
-#now b{display:block;font:700 clamp(36px,5vw,52px)/1 Hahmlet,serif;font-variant-numeric:tabular-nums}
+#now b{display:block;font:700 clamp(36px,5vw,52px)/1.2 Hahmlet,serif;font-variant-numeric:tabular-nums}
 #now span{font-size:14px;color:var(--dim)}
 #ctl{display:flex;flex-wrap:wrap;gap:10px}
 #box{position:relative;flex:1 1 220px}
@@ -39,6 +47,7 @@ h1{font-size:clamp(28px,4.4vw,46px)}
 #msg{grid-column:1/-1;margin:0;font-size:15px;color:var(--dim);min-height:1.5em}#msg.bad{color:#ffab8c}
 @media(max-width:640px){#play{grid-template-columns:1fr}#box{flex-basis:100%}#ctl button{flex:1;padding:0 8px}#now{display:flex;align-items:baseline;gap:10px}}
 </style>
+<noscript><p class="wrap" style="padding-block:16px;margin:0">이 게임을 하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 <header id="scene"><svg id="art" aria-hidden="true"></svg>
 <div id="top" class="wrap"><div><h1>나라 열다섯 고개</h1><p id="mode"></p></div><button id="new">새 게임</button></div></header>
 
@@ -151,6 +160,8 @@ const has=(k,d)=>k==='flag'||k==='shape'||k==='nbn'?true:k==='nb'?d.nb.length>0:
 
 const poolOf=s=>s.pool==='a'?D:D.filter(d=>d.f);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* 같은 문제로 이어지는 링크 */
+const SITE='https://countrygame.finedustworks.com/',link=s=>s.day?SITE:SITE+'?'+new URLSearchParams({seed:s.seed,...(s.pool==='a'&&{pool:'a'})});
 const key=s=>s.pool+'|'+s.seed;
 let S,Q,sel=-1,fresh=false,opts=[];
 const mk=(seed,pool,day)=>({seed,pool,day:!!day,r:0,open:1,wrong:[],over:false,hist:[],fin:false});
@@ -208,7 +219,7 @@ function why(){const el=$('why');el.hidden=!S.over;if(!S.over)return;const {d,o}
 function best(){const t=total();const k='best-'+S.pool;if(t>(store.get(k)||0))store.set(k,t)}
 function final(){const el=$('final');el.hidden=!S.fin;if(!S.fin)return;
  el.innerHTML=`<h2>최종 점수</h2><div class="big">${N(total())}점</div><p>5,000점 만점, 이 난이도의 최고 기록은 ${N(Math.max(total(),store.get('best-'+S.pool)||0))}점입니다.</p>`+S.hist.map((h,i)=>`<div class="f">${flag(Q[i].d)}<span>${esc(Q[i].d.n)}<small>${h.s?`단서 ${h.o}개`:'실패'}</small></span><div style="width:${h.s/10}%"></div><em>${N(h.s)}</em></div>`).join('')+`<div class="acts"><button class="go" id="again">새 게임</button><button id="copy">결과 복사</button></div>`;
- $('again').onclick=openDlg;$('copy').onclick=async e=>{const b=e.currentTarget,txt=`나라 열다섯 고개 ${S.day?S.seed:'시드 '+S.seed+(S.pool==='a'?' (전 세계)':'')}\n${N(total())} / 5,000점\n`+S.hist.map(h=>'■'.repeat(h.o)+'□'.repeat(15-h.o)+' '+h.s).join('\n');
+ $('again').onclick=openDlg;$('copy').onclick=async e=>{const b=e.currentTarget,txt=`나라 열다섯 고개 ${S.day?S.seed:'시드 '+S.seed+(S.pool==='a'?' (전 세계)':'')}\n${N(total())} / 5,000점\n`+S.hist.map(h=>'■'.repeat(h.o)+'□'.repeat(15-h.o)+' '+h.s).join('\n')+'\n'+link(S);
   try{await navigator.clipboard.writeText(txt);b.textContent='복사했습니다'}catch{b.outerHTML=`<textarea readonly rows="7" style="width:100%;background:var(--deep);color:inherit;font:inherit;padding:10px">${esc(txt)}</textarea>`}}}
 
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
@@ -247,7 +258,10 @@ $('dlg').addEventListener('close',()=>{const v=$('dlg').returnValue;$('dlg').ret
  $('q').value='';shut();say('');save();render();scrollTo(0,0)});
 
 const ok=s=>s&&typeof s.seed==='string'&&Array.isArray(s.hist)&&s.open>=1&&s.open<=15&&s.r>=0&&s.r<5&&(!s.over||s.hist[s.r]);
-function start(h){let s=ok(h?.S)?h.S:store.get('state');if(!ok(s)||s.day&&s.seed!==today())s=mk(today(),'f',1);setup(s);
+function start(h){let s=ok(h?.S)?h.S:store.get('state');
+ const u=new URLSearchParams(location.search),sd=(u.get('seed')||'').trim().slice(0,24);
+ if(sd){const pool=u.get('pool')==='a'?'a':'f';if(!ok(s)||s.day||s.seed!==sd||s.pool!==pool)s=mk(sd,pool);store.set('state',s);history.replaceState(null,'',location.pathname)}
+if(!ok(s)||s.day&&s.seed!==today())s=mk(today(),'f',1);setup(s);
  if(S.wrong.length&&!S.over)say('오답: '+S.wrong.map(i=>by[i]?.n).join(', '),1);render();if(typeof h?.q==='string')$('q').value=h.q}
 const ro=new ResizeObserver(()=>S&&scene());ro.observe($('art'));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,q:$('q').value}));
