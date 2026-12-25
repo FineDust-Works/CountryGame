@@ -210,16 +210,16 @@ function scene(){const el=$('art'),w=el.clientWidth,h=el.clientHeight;if(!w)retu
  const ridge=(y,a,st)=>{let p=`M0 ${h}V${y}`,x=0,py=y;const n=Math.ceil(w/st)+1;for(let i=1;i<=n;i++){const ny=y+(i%2?-1:1)*a*(.4+r()*.6),nx=i*st;p+=`C${x+st*.45} ${py} ${nx-st*.45} ${ny} ${nx} ${ny}`;x=nx;py=ny}return p+`V${h}Z`};
  const g=w/15,X=i=>(i+.5)*g,Yb=h-(wide?92:74),Y=[...Array(15)].map((_,i)=>Yb-(wide?10:0)-r()*(wide?18:12));
  const path=to=>{let p=`M0 ${Yb+12}`,x=0,y=Yb+12;for(let i=0;i<=to;i++){const m=X(i);p+=`C${x+g*.22} ${y} ${m-g*.26} ${Y[i]} ${m} ${Y[i]}`;if(i<to||to===14&&i<14){const vx=m+g/2,vy=Yb+12;p+=`C${m+g*.26} ${Y[i]} ${vx-g*.22} ${vy} ${vx} ${vy}`;x=vx;y=vy}}return p};
- const n=S.open-1,mr=wide?Math.min(h*.29,w*.2):58,mx=wide?w*.66:w*.76,my=wide?h*.37:h*.5,show=S.over||o.slice(0,S.open).includes('shape');
+ const n=S.fin?14:S.open-1,mr=wide?Math.min(h*.29,w*.2):58,mx=wide?w*.66:w*.76,my=wide?h*.37:h*.5,show=!S.fin&&(S.over||o.slice(0,S.open).includes('shape'));
  el.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const stars=[...Array(46)].map(()=>`<circle cx="${r()*w}" cy="${r()*h*.5}" r="${.5+r()*1.1}" fill="#f4ecd8" opacity="${.25+r()*.5}"/>`).join('');
- let lab='';for(let i=0;i<15;i++)if(wide||i%3===0&&i<12||i===14)lab+=`<text x="${!wide&&i===0?8:!wide&&i===14?w-8:X(i)}" y="${h-(wide?38:20)}" text-anchor="${!wide&&i===0?'start':!wide&&i===14?'end':'middle'}" font-size="${wide?15:13}" font-weight="${i===n?700:400}" fill="${i===n?'#ff8257':i<n?'#6f918d':'#cfe0d8'}">${P[i]}</text>`;
- if(wide)T.forEach((t,i)=>lab+=`<text x="${X(i*3+1)}" y="${h-14}" text-anchor="middle" font-size="14" fill="#a9c0ba">${t[0]}</text>`);
+ let lab='';if(!S.fin)for(let i=0;i<15;i++)if(wide||i%3===0&&i<12||i===14)lab+=`<text x="${!wide&&i===0?8:!wide&&i===14?w-8:X(i)}" y="${h-(wide?38:20)}" text-anchor="${!wide&&i===0?'start':!wide&&i===14?'end':'middle'}" font-size="${wide?15:13}" font-weight="${i===n?700:400}" fill="${i===n?'#ff8257':i<n?'#6f918d':'#cfe0d8'}">${P[i]}</text>`;
+ if(wide&&!S.fin)T.forEach((t,i)=>lab+=`<text x="${X(i*3+1)}" y="${h-14}" text-anchor="middle" font-size="14" fill="#a9c0ba">${t[0]}</text>`);
  const old=$('walker')?.getAttribute('data-n');
  el.innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#10292f"/><stop offset="1" stop-color="#3d7476"/></linearGradient><linearGradient id="mn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf4e1"/><stop offset="1" stop-color="#e2cfa4"/></linearGradient></defs>
  <rect width="${w}" height="${h}" fill="url(#sky)"/>${stars}
  <circle cx="${mx}" cy="${my}" r="${mr*1.22}" fill="#f4ecd8" opacity=".09"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#mn)"/>
- ${show?`<g transform="translate(${mx-mr*.62} ${my-mr*.62}) scale(${mr*1.24/300})" fill="#1c474c" stroke="#1c474c">${shape(d)}</g>`:`<text x="${mx}" y="${my+mr*.33}" text-anchor="middle" font-family="Hahmlet,serif" font-weight="700" font-size="${mr}" fill="#c9b283">?</text>`}
+ ${show?`<g transform="translate(${mx-mr*.62} ${my-mr*.62}) scale(${mr*1.24/300})" fill="#1c474c" stroke="#1c474c">${shape(d)}</g>`:S.fin?'':`<text x="${mx}" y="${my+mr*.33}" text-anchor="middle" font-family="Hahmlet,serif" font-weight="700" font-size="${mr}" fill="#c9b283">?</text>`}
  <path d="${ridge(h*.66,h*.09,w/7)}" fill="#326466"/><path d="${ridge(h*.72,h*.07,w/10)}" fill="#24504f"/>
  <path d="${path(14)}L${w} ${Yb+12}V${h}H0Z" fill="#091619"/>
  <path d="${path(14)}" fill="none" stroke="#2f5a5c" stroke-width="2"/><path d="${path(n)}" fill="none" stroke="#ff8257" stroke-width="4" stroke-linecap="round"/>${lab}
@@ -229,17 +229,19 @@ function scene(){const el=$('art'),w=el.clientWidth,h=el.clientHeight;if(!w)retu
 
 let cmp='';
 function render(){const {d,o}=Q[S.r],n=S.open,g=by[S.wrong.includes(cmp)?cmp:S.wrong[S.wrong.length-1]];
- $('mode').textContent=(S.day?'오늘의 문제 '+S.seed:'시드 '+S.seed+(S.pool==='a'?', 전 세계':''))+` · ${S.r+1}/5번 문제 · 합계 ${N(total())}점`;
+ $('mode').textContent=(S.day?'오늘의 문제 '+S.seed:'시드 '+S.seed+(S.pool==='a'?', 전 세계':''))+(S.fin?' · 5문제 완료':` · ${S.r+1}/5번 문제 · 합계 ${N(total())}점`);
+ /* 최종 점수 화면에서는 마지막 문제의 화면을 모두 숨김 */
+ $('bar').hidden=$('clues').hidden=!!S.fin;
  $('play').hidden=S.over;$('done').hidden=!S.over;$('pts').textContent=N(worth());
  $('next').disabled=n>14;$('next').textContent=n>14?'단서를 모두 봤음':`다음 단서 (−${P[n-1]-P[n]})`;
  if(S.over){const h=S.hist[S.r];$('done').innerHTML=flag(d)+`<div><h2>${esc(d.n)}</h2><p>${h.s?`단서 ${h.o}개로 맞혀 <b>${N(h.s)}점</b>`:'맞히지 못해 0점'}${h.w?`, 오답 ${h.w}번`:''}</p></div>`+(S.fin?'':`<button class="go" id="cont">${S.r<4?'다음 문제':'결과 보기'}</button>`);
   const c=$('cont');if(c)c.onclick=()=>{if(S.r<4){Object.assign(S,{r:S.r+1,open:1,wrong:[],over:false});say('')}else{S.fin=true;best()}save();render();scrollTo(0,0);if(!S.over&&matchMedia('(pointer:fine)').matches)$('q').focus()}}
  if(!S.over&&!S.wrong.length&&!$('msg').textContent)say('짐작이 안 되면 아는 나라를 하나 답해 보세요. 첫 오답은 감점 없이 정답과 비교해 줍니다.');
- $('cmp').hidden=!g;$('cmp').innerHTML=g?'<span>정답과 비교할 나라</span>'+S.wrong.map(i=>`<button type="button" data-id="${i}" aria-pressed="${i===g.id}">${esc(by[i].n)}</button>`).join(''):'';
+ $('cmp').hidden=!g||!!S.fin;$('cmp').innerHTML=g?'<span>정답과 비교할 나라</span>'+S.wrong.map(i=>`<button type="button" data-id="${i}" aria-pressed="${i===g.id}">${esc(by[i].n)}</button>`).join(''):'';
  $('clues').innerHTML=T.map((t,i)=>`<div class="tier"><h2>${t[0]}<small>${t[1]}</small></h2><div class="row">${[0,1,2].map(j=>{const q=i*3+j,k=o[q];return q<n?card(k,d,fresh&&q===n-1?'new':'',g):S.over?card(k,d,'late'):`<div class="c off">${P[q]}점 고개</div>`}).join('')}</div></div>`).join('');
  fresh=false;why();final();scene()}
 
-function why(){const el=$('why');el.hidden=!S.over;if(!S.over)return;const {d,o}=Q[S.r],pool=poolOf(S);let set=pool,hit=0;
+function why(){const el=$('why');el.hidden=!S.over||!!S.fin;if(el.hidden)return;const {d,o}=Q[S.r],pool=poolOf(S);let set=pool,hit=0;
  const rows=o.slice(0,S.hist[S.r].o).map((k,i)=>{if(hit)return'';set=set.filter(x=>x===d||C[k].m(d,x));if(!hit&&set.length===1)hit=i+1;return`<div class="b"><span>${C[k].l}</span><div style="width:${set.length/pool.length*100}%"></div><em>${set.length}곳</em></div>`}).join('');
  el.innerHTML=`<h2>단서마다 남은 후보</h2><p>${pool.length}곳에서 시작해, 지금까지 본 단서와 모두 비슷한 나라가 몇 곳인지 센 값입니다. ${hit?`계산상으로는 ${hit}번째 단서에서 정답 하나만 남아 뒤 단서는 생략했습니다.`:''} 숫자는 대략 25% 안쪽 차이를 비슷하다고 봤습니다.</p>${rows}`}
 
